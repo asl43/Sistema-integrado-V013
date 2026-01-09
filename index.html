@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Financeiro Completo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* CAIXA PADRÃO */
+.box {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  width: 95%;
+  max-width: 420px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+}
+
+.box-large {
+  max-width: 800px;
+}
+
+h2, h3 {
+  margin-top: 0;
+  text-align: center;
+  color: #1e3c72;
+}
+
+input, select, textarea, button {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-family: Arial, sans-serif;
+}
+
+textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+button {
+  background: #1e3c72;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #2a4d8f;
+}
+
+.btn-secondary {
+  background: #6c757d;
+}
+
+.btn-secondary:hover {
+  background: #5a6268;
+}
+
+.btn-link {
+  background: #28a745;
+  margin-top: 10px;
+}
+
+.btn-link:hover {
+  background: #218838;
+}
+
+.hidden {
+  display: none;
+}
+
+#msg, .msg-modulo {
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: center;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+/* DASHBOARD */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.card {
+  background: #1e3c72;
+  color: #fff;
+  padding: 18px;
+  text-align: center;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.card:hover {
+  background: #2a4d8f;
+  transform: translateY(-2px);
+}
+
+.logout {
+  background: #a83232;
+}
+.logout:hover {
+  background: #c0392b;
+}
+
+#moduloConteudo {
+  margin-top: 20px;
+  padding-top: 10px;
+  border-top: 1px solid #ddd;
+}
+
+/* FORMULÁRIOS */
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  color: #333;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+/* TABELAS */
+.table-container {
+  overflow-x: auto;
+  margin-top: 15px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 14px;
+}
+
+table th, table td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+table th {
+  background: #1e3c72;
+  color: #fff;
+  font-weight: bold;
+}
+
+table tr:hover {
+  background: #f5f5f5;
+}
+
+/* BOTÕES DE AÇÃO */
+.btn-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.btn-group button {
+  flex: 1;
+}
+
+/* LOADING */
+.loading {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+
+/* CARDS DE ESTATÍSTICAS */
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.stat-card {
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  color: #fff;
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 5px 0;
+}
+
+.stat-label {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.info-box {
+  background: #e7f3ff;
+  border-left: 4px solid #1e3c72;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.info-box a {
+  color: #1e3c72;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.info-box a:hover {
+  text-decoration: underline;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+  <h2>🔐 Sistema Financeiro</h2>
+
+  <input id="nome" placeholder="Nome Completo">
+  <input id="cpf" placeholder="CPF (apenas números)">
+  <input id="email" placeholder="Email" type="email">
+
+  <button onclick="login()">Entrar</button>
+  
+  <button class="btn-link" onclick="abrirPlanilha()">📊 Abrir Planilha Google Sheets</button>
+  
+  <p id="msg"></p>
+  
+  <div class="info-box">
+    <strong>ℹ️ Informação:</strong><br>
+    No primeiro acesso, todas as abas e estruturas serão criadas automaticamente na planilha!
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="box box-large hidden" id="dashboardBox">
+  <h2 id="welcomeMsg"></h2>
+
+  <div class="cards">
+    <div class="card" onclick="abrirModulo('Financeiro')">💰 Financeiro</div>
+    <div class="card" onclick="abrirModulo('Investimentos')">📈 Investimentos</div>
+    <div class="card" onclick="abrirModulo('Consignacoes')">📑 Consignações</div>
+    <div class="card" onclick="abrirModulo('Anotacoes')">📝 Anotações</div>
+    <div class="card" onclick="abrirModulo('Vendas')">🛒 Vendas</div>
+    <div class="card" onclick="abrirModulo('Dashboard')">📊 Dashboard</div>
+    <div class="card" style="background:#28a745" onclick="abrirPlanilha()">📋 Ver Planilha</div>
+    <div class="card logout" onclick="logout()">🚪 Sair</div>
+  </div>
+
+  <div id="moduloConteudo"></div>
+</div>
+
+<script>
+/* 🔗 CONFIGURAÇÕES DO SISTEMA */
+const PLANILHA_URL = "https://docs.google.com/spreadsheets/d/1WrRmk7YlwM_r0-yTLb6UHrs1SonaOIYXPwyaEX7yzbk/edit";
+
+// ⚠️ IMPORTANTE: Substitua pela URL do seu Apps Script após implantar
+const API_URL = "https://script.google.com/macros/s/AKfycby-h-_5qUWlpU2kjqnlaa6fQvloOSOSxwHLXShrqW8Abi3RAO8E7S7PSAuHXJ2qWg0/exec";
+
+/* ============================================
+   FUNÇÃO PARA ABRIR PLANILHA
+============================================ */
+function abrirPlanilha() {
+  window.open(PLANILHA_URL, '_blank');
+}
+
+/* ============================================
+   LOGIN
+============================================ */
+function login() {
+  const nome = document.getElementById("nome").value.trim();
+  const cpf = document.getElementById("cpf").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const msg = document.getElementById("msg");
+
+  msg.innerText = "";
+
+  if (!nome || !cpf || !email) {
+    msg.innerText = "⚠️ Preencha todos os campos!";
+    msg.style.background = "#ffe6e6";
+    return;
+  }
+
+  if (API_URL === "COLE_AQUI_A_URL_DO_SEU_APPS_SCRIPT") {
+    msg.innerHTML = "⚠️ Configure a URL do Apps Script primeiro!<br>Veja o arquivo SETUP-RAPIDO.md";
+    msg.style.background = "#fff3cd";
+    return;
+  }
+
+  msg.innerText = "🔄 Verificando... (pode demorar alguns segundos na primeira vez)";
+  msg.style.background = "#e6f2ff";
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ acao: "login", nome, cpf, email })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === "ok") {
+      sessionStorage.setItem("userId", data.id);
+      sessionStorage.setItem("userName", data.nome);
+
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("dashboardBox").classList.remove("hidden");
+      document.getElementById("welcomeMsg").innerText = `Bem-vindo, ${data.nome}! 👋`;
+    } else {
+      msg.innerText = "❌ " + (data.mensagem || "Erro ao fazer login");
+      msg.style.background = "#ffe6e6";
+    }
+  })
+  .catch((err) => {
+    msg.innerHTML = "❌ Erro de conexão<br>Verifique se a URL do Apps Script está correta";
+    msg.style.background = "#ffe6e6";
+    console.error(err);
+  });
+}
+
+/* ============================================
+   LOGOUT
+============================================ */
+function logout() {
+  sessionStorage.clear();
+  document.getElementById("dashboardBox").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+
+  document.getElementById("nome").value = "";
+  document.getElementById("cpf").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("msg").innerText = "";
+  document.getElementById("moduloConteudo").innerHTML = "";
+}
+
+/* ============================================
+   ABRIR MÓDULOS
+============================================ */
+function abrirModulo(modulo) {
+  const area = document.getElementById("moduloConteudo");
+  
+  switch(modulo) {
+    case 'Financeiro':
+      carregarFinanceiro(area);
+      break;
+    case 'Investimentos':
+      carregarInvestimentos(area);
+      break;
+    case 'Consignacoes':
+      carregarConsignacoes(area);
+      break;
+    case 'Anotacoes':
+      carregarAnotacoes(area);
+      break;
+    case 'Vendas':
+      carregarVendas(area);
+      break;
+    case 'Dashboard':
+      carregarDashboard(area);
+      break;
+  }
+}
+
+/* ============================================
+   MÓDULO: FINANCEIRO
+============================================ */
+function carregarFinanceiro(area) {
+  area.innerHTML = `
+    <h3>💰 Controle Financeiro</h3>
+    
+    <div class="form-group">
+      <label>Tipo</label>
+      <select id="fin-tipo">
+        <option value="Receita">Receita</option>
+        <option value="Despesa">Despesa</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="fin-data" value="${new Date().toISOString().split('T')[0]}">
+      </div>
+      <div class="form-group">
+        <label>Valor (R$)</label>
+        <input type="number" id="fin-valor" placeholder="0.00" step="0.01">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Categoria</label>
+      <select id="fin-categoria">
+        <option value="Alimentação">Alimentação</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Moradia">Moradia</option>
+        <option value="Saúde">Saúde</option>
+        <option value="Educação">Educação</option>
+        <option value="Lazer">Lazer</option>
+        <option value="Salário">Salário</option>
+        <option value="Freelance">Freelance</option>
+        <option value="Outros">Outros</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Descrição</label>
+      <input type="text" id="fin-descricao" placeholder="Descreva a transação">
+    </div>
+
+    <div class="form-group">
+      <label>Recorrência</label>
+      <select id="fin-recorrencia">
+        <option value="Única">Única</option>
+        <option value="Mensal">Mensal</option>
+        <option value="Anual">Anual</option>
+      </select>
+    </div>
+
+    <button onclick="salvarFinanceiro()">💾 Salvar Transação</button>
+    <button class="btn-secondary" onclick="listarFinanceiro()">📋 Ver Histórico</button>
+    
+    <div id="fin-msg" class="msg-modulo"></div>
+    <div id="fin-lista"></div>
+  `;
+}
+
+function salvarFinanceiro() {
+  const userId = sessionStorage.getItem("userId");
+  const msg = document.getElementById("fin-msg");
+
+  const dados = {
+    acao: "financeiro",
+    usuarioId: userId,
+    tipo: document.getElementById("fin-tipo").value,
+    data: document.getElementById("fin-data").value,
+    valor: document.getElementById("fin-valor").value,
+    categoria: document.getElementById("fin-categoria").value,
+    descricao: document.getElementById("fin-descricao").value,
+    recorrencia: document.getElementById("fin-recorrencia").value
+  };
+
+  if (!dados.valor || dados.valor <= 0) {
+    msg.innerHTML = "⚠️ Informe um valor válido!";
+    msg.style.background = "#ffe6e6";
+    return;
+  }
+
+  msg.innerHTML = "🔄 Salvando...";
+  msg.style.background = "#e6f2ff";
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados)
+  })
+  .then(res => res.json())
+  .then(data => {
+    msg.innerHTML = "✅ Transação salva com sucesso!";
+    msg.style.background = "#e6ffe6";
+    
+    document.getElementById("fin-valor").value = "";
+    document.getElementById("fin-descricao").value = "";
+  })
+  .catch(() => {
+    msg.innerHTML = "❌ Erro ao salvar";
+    msg.style.background = "#ffe6e6";
+  });
+}
+
+function listarFinanceiro() {
+  const userId = sessionStorage.getItem("userId");
+  const lista = document.getElementById("fin-lista");
+  
+  lista.innerHTML = '<div class="loading">🔄 Carregando dados...</div>';
+
+  fetch(API_URL + "?acao=listar&modulo=Financeiro&userId=" + userId)
+  .then(res => res.json())
+  .then(data => {
+    if (data.dados && data.dados.length > 0) {
+      let html = '<div class="table-container"><table><thead><tr>';
+      html += '<th>Data</th><th>Tipo</th><th>Categoria</th><th>Valor</th><th>Descrição</th>';
+      html += '</tr></thead><tbody>';
+      
+      data.dados.forEach(item => {
+        const cor = item.Tipo === 'Receita' ? 'green' : 'red';
+        html += `<tr>
+          <td>${item.Data}</td>
+          <td><span style="color:${cor};font-weight:bold">${item.Tipo}</span></td>
+          <td>${item.Categoria}</td>
+          <td>R$ ${parseFloat(item.Valor).toFixed(2)}</td>
+          <td>${item.Descrição}</td>
+        </tr>`;
+      });
+      
+      html += '</tbody></table></div>';
+      lista.innerHTML = html;
+    } else {
+      lista.innerHTML = '<p style="text-align:center;color:#666;">Nenhum registro encontrado</p>';
+    }
+  })
+  .catch(() => {
+    lista.innerHTML = '<p style="text-align:center;color:red;">Erro ao carregar dados</p>';
+  });
+}
+
+/* ============================================
+   MÓDULO: INVESTIMENTOS
+============================================ */
+function carregarInvestimentos(area) {
+  area.innerHTML = `
+    <h3>📈 Carteira de Investimentos</h3>
+    
+    <div class="form-group">
+      <label>Nome do Ativo</label>
+      <input type="text" id="inv-ativo" placeholder="Ex: PETR4, Tesouro Direto, etc">
+    </div>
+
+    <div class="form-group">
+      <label>Modalidade</label>
+      <select id="inv-modalidade">
+        <option value="Ações">Ações</option>
+        <option value="FIIs">Fundos Imobiliários</option>
+        <option value="Renda Fixa">Renda Fixa</option>
+        <option value="Criptomoedas">Criptomoedas</option>
+        <option value="Tesouro Direto">Tesouro Direto</option>
+        <option value="CDB">CDB</option>
+        <option value="Outros">Outros</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Data da Compra</label>
+        <input type="date" id="inv-data" value="${new Date().toISOString().split('T')[0]}">
+      </div>
+      <div class="form-group">
+        <label>Quantidade</label>
+        <input type="number" id="inv-quantidade" placeholder="0" step="0.01">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Valor Total (R$)</label>
+        <input type="number" id="inv-valor" placeholder="0.00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Provento (R$)</label>
+        <input type="number" id="inv-provento" placeholder="0.00" step="0.01" value="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Recorrência</label>
+      <select id="inv-recorrencia">
+        <option value="Única">Compra Única</option>
+        <option value="Mensal">Aporte Mensal</option>
+        <option value="Trimestral">Aporte Trimestral</option>
+      </select>
+    </div>
+
+    <button onclick="salvarInvestimento()">💾 Salvar Investimento</button>
+    <button class="btn-secondary" onclick="listarInvestimentos()">📋 Ver Carteira</button>
+    
+    <div id="inv-msg" class="msg-modulo"></div>
+    <div id="inv-lista"></div>
+  `;
+}
+
+function salvarInvestimento() {
+  const userId = sessionStorage.getItem("userId");
+  const msg = document.getElementById("inv-msg");
+
+  const dados = {
+    acao: "investimentos",
+    usuarioId: userId,
+    ativo: document.getElementById("inv-ativo").value,
+    modalidade: document.getElementById("inv-modalidade").value,
+    data: document.getElementById("inv-data").value,
+    quantidade: document.getElementById("inv-quantidade").value,
+    valor: document.getElementById("inv-valor").value,
+    provento: document.getElementById("inv-provento").value,
+    recorrencia: document.getElementById("inv-recorrencia").value
+  };
+
+  if (!dados.ativo || !dados.valor) {
+    msg.innerHTML = "⚠️ Preencha o ativo e o valor!";
+    msg.style.background = "#ffe6e6";
+    return;
+  }
+
+  msg.innerHTML = "🔄 Salvando...";
+  msg.style.background = "#e6f2ff";
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados)
+  })
+  .then(res => res.json())
+  .then(data => {
+    msg.innerHTML = "✅ Investimento registrado!";
+    msg.style.background = "#e6ffe6";
+    
+    document.getElementById("inv-ativo").value = "";
+    document.getElementById("inv-quantidade").value = "";
+    document.getElementById("inv-valor").value = "";
+    document.getElementById("inv-provento").value = "0";
+  })
+  .catch(() => {
+    msg.innerHTML = "❌ Erro ao salvar";
+    msg.style.background = "#ffe6e6";
+  });
+}
+
+function listarInvestimentos() {
+  const userId = sessionStorage.getItem("userId");
+  const lista = document.getElementById("inv-lista");
+  
+  lista.innerHTML = '<div class="loading">🔄 Carregando carteira...</div>';
+
+  fetch(API_URL + "?acao=listar&modulo=Investimentos&userId=" + userId)
+  .then(res => res.json())
+  .then(data => {
+    if (data.dados && data.dados.length > 0) {
+      let html = '<div class="table-container"><table><thead><tr>';
+      html += '<th>Ativo</th><th>Modalidade</th><th>Qtd</th><th>Valor</th><th>Provento</th><th>Data</th>';
+      html += '</tr></thead><tbody>';
+      
+      data.dados.forEach(item => {
+        html += `<tr>
+          <td><strong>${item.Ativo}</strong></td>
+          <td>${item.Modalidade}</td>
+          <td>${parseFloat(item.Quantidade).toFixed(2)}</td>
+          <td>R$ ${parseFloat(item.Valor).toFixed(2)}</td>
+          <td>R$ ${parseFloat(item.Provento).toFixed(2)}</td>
+          <td>${item.Data}</td>
+        </tr>`;
+      });
+      
+      html += '</tbody></table></div>';
+      lista.innerHTML = html;
+    } else {
+      lista.innerHTML = '<p style="text-align:center;color:#666;">Nenhum investimento registrado</p>';
+    }
+  })
+  .catch(() => {
+    lista.innerHTML = '<p style="text-align:center;color:red;">Erro ao carregar dados</p>';
+  });
+}
+
+/* ============================================
+   MÓDULO: CONSIGNAÇÕES
+============================================ */
+function carregarConsignacoes(area) {
+  area.innerHTML = `
+    <h3>📑 Controle de Consignações</h3>
+    
+    <div class="form-group">
+      <label>Nome do Cliente/Consignado</label>
+      <input type="text" id="cons-nome" placeholder="Nome completo">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Valor Total (R$)</label>
+        <input type="number" id="cons-valor" placeholder="0.00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Taxa de Juros (%)</label>
+        <input type="number" id="cons-juros" placeholder="0.00" step="0.01" value="0">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Número de Parcelas</label>
+        <input type="number" id="cons-parcelas" placeholder="12" min="1">
+      </div>
+      <div class="form-group">
+        <label>Data de Vencimento</label>
+        <input type="date" id="cons-vencimento">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Contato (Telefone/Email)</label>
+      <input type="text" id="cons-contato" placeholder="(00) 00000-0000">
+    </div>
+
+    <div class="form-group">
+      <label>Status</label>
+      <select id="cons-pago">
+        <option value="Não">Em Aberto</option>
+        <option value="Parcial">Parcialmente Pago</option>
+        <option value="Sim">Quitado</option>
+      </select>
+    </div>
+
+    <button onclick="salvarConsignacao()">💾 Salvar Consignação</button>
+    <button class="btn-secondary" onclick="listarConsignacoes()">📋 Ver Consignações</button>
+    
+    <div id="cons-msg" class="msg-modulo"></div>
+    <div id="cons-lista"></div>
+  `;
+}
+
+function salvarConsignacao() {
+  const userId = sessionStorage.getItem("userId");
+  const msg = document.getElementById("cons-msg");
+
+  const valor = parseFloat(document.getElementById("cons-valor").value) || 0;
+  const juros = parseFloat(document.getElementById("cons-juros").value) || 0;
+  const parcelas = parseInt(document.getElementById("cons-parcelas").value) || 1;
+  
+  const total = valor * (1 + juros / 100);
+
+  const dados = {
+    acao: "consignacoes",
+    usuarioId: userId,
+    nome: document.getElementById("cons-nome").value,
+    valor: valor,
+    juros: juros,
+    parcelas: parcelas,
+    vencimento: document.getElementById("cons-vencimento").value,
+    contato: document.getElementById("cons-contato").value,
+    pago: document.getElementById("cons-pago").value,
+    total: total.toFixed(2)
+  };
+
+  if (!dados.nome || !dados.valor) {
+    msg.innerHTML = "⚠️ Preencha nome e valor!";
+    msg.style.background = "#ffe6e6";
+    return;
+  }
+
+  msg.innerHTML = "🔄 Salvando...";
+  msg.style.background = "#e6f2ff";
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados)
+  })
+  .then(res => res.json())
+  .then(data => {
+    msg.innerHTML = `✅ Consignação salva! Total com juros: R$ ${total.toFixed(2)}`;
+    msg.style.background = "#e6ffe6";
+    
+    document.getElementById("cons-nome").value = "";
+    document.getElementById("cons-valor").value = "";
+    document.getElementById("cons-contato").value = "";
+  })
+  .catch(() => {
+    msg.innerHTML = "❌ Erro ao salvar";
+    msg.style.background = "#ffe6e6";
+  });
+}
+
+function listarConsignacoes() {
+  const userId = sessionStorage.getItem("userId");
+  const lista = document.getElementById("cons-lista");
+  
+  lista.innerHTML = '<div class="loading">🔄 Carregando consignações...</div>';
+
+  fetch(API_URL + "?acao=listar&modulo=Consignacoes&userId=" + userId)
+  .then(res => res.json())
+  .then(data => {
+    if (data.dados && data.dados.length > 0) {
+      let html = '<div class="table-container"><table><thead><tr>';
+      html += '<th>Nome</th><th>Valor</th><th>Juros</th><th>Parcelas</th><th>Total</th><th>Status</th><th>Vencimento</th>';
+      html += '</tr></thead><tbody>';
+      
+      data.dados.forEach(item => {
+        const cor = item.Pago === 'Sim' ? 'green' : (item.Pago === 'Parcial' ? 'orange' : 'red');
+        html += `<tr>
+          <td><strong>${item.Nome}</strong></td>
+          <td>R$ ${parseFloat(item.Valor).toFixed(2)}</td>
+          <td>${parseFloat(item.Juros).toFixed(2)}%</td>
+          <td>${item.Parcelas}x</td>
+          <td>R$ ${parseFloat(item.Total).toFixed(2)}</td>
+          <td><span style="color:${cor};font-weight:bold">${item.Pago}</span></td>
+          <td>${item.Vencimento}</td>
+        </tr>`;
+      });
+      
+      html += '</tbody></table></div>';
+      lista.innerHTML = html;
+    } else {
+      lista.innerHTML = '<p style="text-align:center;color:#666;">Nenhuma consignação registrada</p>';
+    }
+  })
+  .catch(() => {
+    lista.innerHTML = '<p style="text-align:center;color:red;">Erro ao carregar dados</p>';
+  });
+}
+
+/* ============================================
+   MÓDULO: ANOTAÇÕES
+============================================ */
+function carregarAnotacoes(area) {
+  area.innerHTML = `
+    <h3>📝 Minhas Anotações</h3>
+    
+    <div class="form-group">
+      <label>Título</label>
+      <input type="text" id="anot-titulo" placeholder="Título da anotação">
+    </div>
+
+    <div class="form-group">
+      <label>Anotações</label>
+      <textarea id="anot-notas" placeholder="Escreva suas anotações aqui..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Prioridade</label>
+      <select id="anot-prioridade">
+        <option value="Baixa">🟢 Baixa</option>
+        <option value="Média">🟡 Média</option>
+        <option value="Alta">🔴 Alta</option>
+      </select>
+    </div>
+
+    <button onclick="salvarAnotacao()">💾 Salvar Anotação</button>
+    <button class="btn-secondary" onclick="listarAnotacoes()">📋 Ver Anotações</button>
+    
+    <div id="anot-msg" class="msg-modulo"></div>
+    <div id="anot-lista"></div>
+  `;
+}
+
+function salvarAnotacao() {
+  const userId = sessionStorage.getItem("userId");
+  const msg = document.getElementById("anot-msg");
+
+  const dados = {
+    acao: "anotacoes",
+    usuarioId: userId,
+    titulo: document.getElementById("anot-titulo").value,
+    notas: document.getElementById("anot-notas").value,
+    prioridade: document.getElementById("anot-prioridade").value
+  };
+
+  if (!dados.titulo || !dados.notas) {
+    msg.innerHTML = "⚠️ Preencha título e anotações!";
+    msg.style.background = "#ffe6e6";
+    return;
+  }
+
+  msg.innerHTML = "🔄 Salvando...";
+  msg.style.background = "#e6f2ff";
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados)
+  })
+  .then(res => res.json())
+  .then(data => {
+    msg.innerHTML = "✅ Anotação salva!";
+    msg.style.background = "#e6ffe6";
+    
+    document.getElementById("anot-titulo").value = "";
+    document.getElementById("anot-notas").value = "";
+  })
+  .catch(() => {
+    msg.innerHTML = "❌ Erro ao salvar";
+    msg.style.background = "#ffe6e6";
+  });
+}
+
+function listarAnotacoes() {
+  const userId = sessionStorage.getItem("userId");
+  const lista = document.getElementById("anot-lista");
+  
+  lista.innerHTML = '<div class="loading">🔄 Carregando anotações...</div>';
+
+  fetch(API_URL + "?acao=listar&modulo=Anotacoes&userId=" + userId)
+  .then(res => res.json())
+  .then(data => {
+    if (data.dados && data.dados.length > 0) {
+      let html = '<div style="margin-top:15px;">';
+      
+      data.dados.forEach(item => {
+        const icone = item.Prioridade === 'Alta' ? '🔴' : (item.Prioridade === 'Média' ? '🟡' : '🟢');
+        html += `
+          <div style="background:#f9f9f9;padding:15px;margin:10px 0;border-radius:8px;border-left:4px solid #1e3c72;">
+            <h4 style="margin:0 0 8px 0;">${icone} ${item.Titulo}</h4>
+            <p style="margin:0;color:#666;">${item.Notas}</p>
+            <small style="color:#999;">Prioridade: ${item.Prioridade}</small>
+          </div>
+        `;
+      });
+      
+      html += '</div>';
+      lista.innerHTML = html;
+    } else {
+      lista.innerHTML = '<p style="text-align:center;color:#666;">Nenhuma anotação registrada</p>';
+    }
+  })
+  .catch(() => {
+    lista.innerHTML = '<p style="text-align:center;color:red;">Erro ao carregar dados</p>';
+  });
+}
+
+/* ============================================
+   MÓDULO: VENDAS
+============================================ */
+function carregarVendas(area) {
+  area.innerHTML = `
+    <h3>🛒 Controle de Vendas</h3>
+    
+    <div class="form-group">
+      <label>Nome do Cliente</label>
+      <input type="text" id="vend-cliente" placeholder="Nome do cliente">
+    </div>
+
+    <div class="form-group">
+      <label>Tipo de Produto/Serviço</label>
+      <select id="vend-tipo">
+        <option value="Produto">Produto</option>
+        <option value="Serviço">Serviço</option>
+        <option value="Consultoria">Consultoria</option>
+        <option value="Assinatura">Assinatura</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Custo (R$)</label>
+        <input type="number" id="vend-custo" placeholder="0.00" step="0.01" value="0">
+      </div>
+      <div class="form-group">
+        <label>Valor de Venda (R$)</label>
+        <input type="number" id="vend-valor" placeholder="0.00" step="0.01">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Descrição</label>
+      <input type="text" id="vend-descricao" placeholder="Descrição do produto/serviço">
+    </div>
+
+    <div class="form-group">
+      <label>Data da Venda</label>
+      <input type="date" id="vend-data" value="${new Date().toISOString().split('T')[0]}">
+    </div>
+
+    <button onclick="salvarVenda()">💾 Registrar Venda</button>
+    <button class="btn-secondary" onclick="listarVendas()">📋 Ver Vendas</button>
+    
+    <div id="vend-msg" class="msg-modulo"></div>
+    <div id="vend-lista"></div>
+  `;
+}
+
+function salvarVenda() {
+  const userId = sessionStorage.getItem("userId");
+  const msg = document.getElementById("vend-msg");
+
+  const dados = {
+    acao: "vendas",
+    usuarioId: userId,
+    cliente: document.getElementById("vend-cliente").value,
+    tipo: document.getElementById("vend-tipo").value,
+    custo: document.getElementById("vend-custo").value,
+    valor: document.getElementById("vend-valor").value,
+    descricao: document.getElementById("vend-descricao").value,
+    data: document.getElementById("vend-data").value
+  };
+
+  if (!dados.cliente || !dados.valor) {
+    msg.innerHTML = "⚠️ Preencha cliente e valor da venda!";
+    msg.style.background = "#ffe6e6";
+    return;
+  }
+
+  const lucro = (parseFloat(dados.valor) - parseFloat(dados.custo)).toFixed(2);
+
+  msg.innerHTML = "🔄 Salvando...";
+  msg.style.background = "#e6f2ff";
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados)
+  })
+  .then(res => res.json())
+  .then(data => {
+    msg.innerHTML = `✅ Venda registrada! Lucro: R$ ${lucro}`;
+    msg.style.background = "#e6ffe6";
+    
+    document.getElementById("vend-cliente").value = "";
+    document.getElementById("vend-valor").value = "";
+    document.getElementById("vend-custo").value = "0";
+    document.getElementById("vend-descricao").value = "";
+  })
+  .catch(() => {
+    msg.innerHTML = "❌ Erro ao salvar";
+    msg.style.background = "#ffe6e6";
+  });
+}
+
+function listarVendas() {
+  const userId = sessionStorage.getItem("userId");
+  const lista = document.getElementById("vend-lista");
+  
+  lista.innerHTML = '<div class="loading">🔄 Carregando vendas...</div>';
+
+  fetch(API_URL + "?acao=listar&modulo=Vendas&userId=" + userId)
+  .then(res => res.json())
+  .then(data => {
+    if (data.dados && data.dados.length > 0) {
+      let html = '<div class="table-container"><table><thead><tr>';
+      html += '<th>Cliente</th><th>Tipo</th><th>Custo</th><th>Valor</th><th>Lucro</th><th>Data</th>';
+      html += '</tr></thead><tbody>';
+      
+      data.dados.forEach(item => {
+        const lucro = parseFloat(item.Valor) - parseFloat(item.Custo);
+        const corLucro = lucro >= 0 ? 'green' : 'red';
+        html += `<tr>
+          <td><strong>${item.Cliente}</strong></td>
+          <td>${item.Tipo}</td>
+          <td>R$ ${parseFloat(item.Custo).toFixed(2)}</td>
+          <td>R$ ${parseFloat(item.Valor).toFixed(2)}</td>
+          <td style="color:${corLucro};font-weight:bold">R$ ${lucro.toFixed(2)}</td>
+          <td>${item.Data}</td>
+        </tr>`;
+      });
+      
+      html += '</tbody></table></div>';
+      lista.innerHTML = html;
+    } else {
+      lista.innerHTML = '<p style="text-align:center;color:#666;">Nenhuma venda registrada</p>';
+    }
+  })
+  .catch(() => {
+    lista.innerHTML = '<p style="text-align:center;color:red;">Erro ao carregar dados</p>';
+  });
+}
+
+/* ============================================
+   MÓDULO: DASHBOARD
+============================================ */
+function carregarDashboard(area) {
+  const userId = sessionStorage.getItem("userId");
+  
+  area.innerHTML = `
+    <h3>📊 Dashboard Geral</h3>
+    <div id="dash-content" class="loading">🔄 Carregando estatísticas...</div>
+  `;
+
+  fetch(API_URL + "?acao=dashboard&userId=" + userId)
+  .then(res => res.json())
+  .then(data => {
+    let html = '<div class="stats-cards">';
+    
+    html += `
+      <div class="stat-card">
+        <div class="stat-label">💰 Saldo</div>
+        <div class="stat-value">R$ ${data.saldo || '0.00'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">📈 Investimentos</div>
+        <div class="stat-value">R$ ${data.investimentos || '0.00'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">📑 Consignações</div>
+        <div class="stat-value">${data.numConsignacoes || '0'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🛒 Vendas</div>
+        <div class="stat-value">R$ ${data.vendas || '0.00'}</div>
+      </div>
+    `;
+    
+    html += '</div>';
+    
+    html += `
+      <div style="margin-top:20px;padding:15px;background:#f9f9f9;border-radius:8px;">
+        <h4 style="margin-top:0;">📝 Resumo Rápido</h4>
+        <p><strong>Total de Transações:</strong> ${data.totalTransacoes || 0}</p>
+        <p><strong>Última Atualização:</strong> ${new Date().toLocaleString('pt-BR')}</p>
+      </div>
+    `;
+    
+    document.getElementById("dash-content").innerHTML = html;
+  })
+  .catch(() => {
+    document.getElementById("dash-content").innerHTML = '<p style="text-align:center;color:red;">Erro ao carregar dashboard</p>';
+  });
+}
+
+</script>
+
+</body>
+</html>
